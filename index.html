@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#08080F"/>
+<title>Popyfind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#08080F;--s1:#111120;--s2:#18182A;--s3:#1E1E36;
+  --b:rgba(255,255,255,.07);--b2:rgba(255,255,255,.12);
+  --pink:#FF2D78;--purple:#7B3FFF;--grad:linear-gradient(135deg,#FF2D78,#7B3FFF);
+  --green:#00E676;
+  --t1:#F0F0F8;--t2:rgba(240,240,248,.55);--t3:rgba(240,240,248,.28);
+}
+html,body{height:100%;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.device{
+  width:390px;height:844px;background:var(--bg);
+  position:relative;overflow:hidden;
+  font-family:'DM Sans',sans-serif;
+  border-radius:44px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 120px rgba(0,0,0,.9);
+}
+@media(max-width:420px){.device{border-radius:0;width:100vw;height:100dvh;}}
+
+/* ── SCREENS ── */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .22s ease,transform .22s ease;}
+.screen.active{opacity:1;pointer-events:all;transform:none;}
+
+/* ── NOTCH / STATUS BAR ── */
+.sbar{height:52px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 10px;flex-shrink:0;}
+.sbar-time{font-size:15px;font-weight:500;color:var(--t1);}
+.sbar-icons{display:flex;gap:6px;align-items:center;}
+.sbar-icons svg{width:16px;height:16px;fill:var(--t1);}
+
+/* ── NAVBAR ── */
+.navbar{
+  position:absolute;bottom:0;left:0;right:0;height:80px;
+  background:rgba(8,8,15,.9);border-top:.5px solid var(--b);
+  display:flex;align-items:flex-start;justify-content:space-around;
+  padding-top:12px;z-index:200;backdrop-filter:blur(20px);
+}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 20px;border-radius:14px;transition:background .15s;position:relative;}
+.nav-item:active{background:rgba(255,255,255,.04);}
+.nav-icon{position:relative;width:24px;height:24px;}
+.nav-icon svg{width:24px;height:24px;fill:none;stroke:var(--t3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s;}
+.nav-item.active .nav-icon svg{stroke:var(--pink);}
+.nav-label{font-size:10px;font-weight:500;color:var(--t3);transition:color .15s;}
+.nav-item.active .nav-label{color:var(--pink);}
+.nav-badge{position:absolute;top:-3px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--pink);border:2px solid var(--bg);display:none;}
+.nav-badge.show{display:block;}
+
+/* ══════════════════════════════
+   HOME
+══════════════════════════════ */
+#homeScreen{background:var(--bg);}
+.home-header{padding:0 24px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.logo{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--t1);letter-spacing:-1.5px;}
+.logo em{color:var(--pink);font-style:normal;}
+.prof-av-btn{width:40px;height:40px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;border:none;flex-shrink:0;}
+.home-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 0 20px;}
+.hero-ring-wrap{position:relative;width:200px;height:200px;display:flex;align-items:center;justify-content:center;}
+.ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,45,120,.18);animation:ringout 3s ease-out infinite;}
+.ring:nth-child(2){animation-delay:.9s;}
+.ring:nth-child(3){animation-delay:1.8s;}
+@keyframes ringout{0%{transform:scale(.85);opacity:.8;}100%{transform:scale(1.2);opacity:0;}}
+.cta-balloon{background:none;border:none;cursor:pointer;position:relative;z-index:2;}
+.cta-balloon:active .b-body{transform:scale(.93);}
+.b-body{transition:transform .14s;filter:drop-shadow(0 0 28px rgba(255,45,120,.5));}
+.hero-label{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--t1);letter-spacing:-.5px;text-align:center;line-height:1.25;}
+.hero-sub{font-size:14px;color:var(--t2);text-align:center;max-width:230px;line-height:1.6;}
+.online-pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:.5px solid var(--b);border-radius:50px;padding:8px 16px;cursor:pointer;}
+.blink{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.6s infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+.online-txt{font-size:12px;color:var(--t2);font-weight:500;}
+.home-recents{padding:0 24px;flex-shrink:0;margin-bottom:16px;}
+.recents-title{font-size:11px;font-weight:500;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;}
+.recents-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;}
+.recents-row::-webkit-scrollbar{display:none;}
+.recent-av{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.rav-ring{width:56px;height:56px;border-radius:50%;background:var(--grad);padding:2px;flex-shrink:0;}
+.rav-inner{width:100%;height:100%;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:26px;}
+.rav-name{font-size:11px;color:var(--t2);font-weight:500;}
+
+/* ══════════════════════════════
+   SEARCH
+══════════════════════════════ */
+#searchScreen{background:var(--bg);align-items:center;justify-content:center;gap:28px;}
+.search-orb{width:90px;height:90px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:40px;animation:throb 1.3s ease-in-out infinite;}
+@keyframes throb{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,45,120,.4);}50%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(255,45,120,0);}}
+.search-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--t1);text-align:center;}
+.search-dots{display:flex;gap:6px;margin-top:-12px;}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--pink);animation:sdot .9s ease-in-out infinite;}
+.sdot:nth-child(2){animation-delay:.15s;}
+.sdot:nth-child(3){animation-delay:.3s;}
+@keyframes sdot{0%,100%{opacity:.2;transform:scale(.8);}50%{opacity:1;transform:scale(1.2);}}
+.search-count{font-size:13px;color:var(--t3);font-weight:500;}
+.cancel-btn{padding:10px 28px;border:.5px solid var(--b2);border-radius:50px;background:transparent;color:var(--t2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:border-color .15s;}
+.cancel-btn:hover{border-color:var(--b2);}
+
+/* ══════════════════════════════
+   CALL
+══════════════════════════════ */
+#callScreen{background:#000;}
+.call-remote{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.call-remote-bg{position:absolute;inset:0;}
+.call-remote-emoji{font-size:100px;position:relative;z-index:1;}
+.call-remote video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.call-topbar{
+  position:absolute;top:0;left:0;right:0;z-index:10;
+  padding:56px 20px 24px;
+  background:linear-gradient(to bottom,rgba(0,0,0,.7) 0%,transparent 100%);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.call-chip{display:flex;align-items:center;gap:10px;}
+.call-av{width:36px;height:36px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.call-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;}
+.call-timer-row{display:flex;align-items:center;gap:5px;margin-top:1px;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite;}
+.call-timer{font-size:11px;color:rgba(255,255,255,.5);font-weight:500;}
+.live-badge{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:2px;}
+.self-pip{
+  position:absolute;top:120px;right:16px;z-index:10;
+  width:92px;height:122px;border-radius:16px;overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.15);
+  background:linear-gradient(160deg,#1a0830,#080814);
+  display:flex;align-items:center;justify-content:center;font-size:36px;
+}
+.self-pip video{width:100%;height:100%;object-fit:cover;display:none;}
+.call-bottom{
+  position:absolute;bottom:0;left:0;right:0;z-index:10;
+  padding:20px 24px 38px;
+  background:linear-gradient(to top,rgba(0,0,0,.8) 0%,transparent 100%);
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+.tool-row{display:flex;gap:14px;align-items:center;}
+.tool-btn{
+  width:48px;height:48px;border-radius:50%;
+  background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .15s;
+}
+.tool-btn:active{transform:scale(.93);}
+.tool-btn.muted{background:rgba(255,45,120,.25);border-color:rgba(255,45,120,.4);}
+.tool-btn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.call-actions{display:flex;align-items:center;gap:32px;}
+.bal-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:none;border:none;}
+.bal-wrap svg{transition:transform .12s;}
+.bal-wrap:active svg{transform:scale(.87);}
+.bal-lbl{font-size:10px;font-weight:500;color:rgba(255,255,255,.4);letter-spacing:.3px;}
+
+/* Match timer ring */
+.match-timer-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.match-ring-svg{width:80px;height:80px;transform:rotate(-90deg);}
+.match-ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:4;}
+.match-ring-arc{fill:none;stroke:url(#timerGrad);stroke-width:4;stroke-linecap:round;stroke-dasharray:220;stroke-dashoffset:0;transition:stroke-dashoffset .9s linear;}
+.match-ring-arc.urgent{stroke:var(--pink);}
+.match-ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.match-ring-num{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;}
+.match-ring-sub{font-size:8px;font-weight:600;color:rgba(255,255,255,.4);letter-spacing:.5px;text-transform:uppercase;}
+.match-ring-outer{position:relative;width:80px;height:80px;}
+.match-hint{font-size:10px;font-weight:500;color:rgba(255,255,255,.35);letter-spacing:.3px;text-align:center;line-height:1.5;}
+
+.pop-canvas{position:absolute;inset:0;pointer-events:none;z-index:15;}
+
+/* ══════════════════════════════
+   MESSAGES
+══════════════════════════════ */
+#messagesScreen{background:var(--bg);}
+.msg-header{padding:0 24px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.page-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--t1);}
+.icon-btn{width:36px;height:36px;border-radius:50%;background:var(--s2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.icon-btn svg{width:16px;height:16px;fill:none;stroke:var(--t2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.searchbar{
+  margin:0 24px 16px;
+  background:var(--s1);border:.5px solid var(--b);border-radius:14px;
+  display:flex;align-items:center;gap:10px;padding:0 14px;flex-shrink:0;
+}
+.searchbar svg{width:15px;height:15px;fill:none;stroke:var(--t3);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.searchbar input{background:none;border:none;outline:none;height:42px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--t1);width:100%;}
+.searchbar input::placeholder{color:var(--t3);}
+.conv-scroll{flex:1;overflow-y:auto;padding-bottom:80px;}
+.conv-scroll::-webkit-scrollbar{display:none;}
+.sec-label{padding:6px 24px;font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;}
+.conv-item{display:flex;align-items:center;gap:14px;padding:12px 24px;cursor:pointer;transition:background .12s;}
+.conv-item:active{background:rgba(255,255,255,.025);}
+.c-av{width:52px;height:52px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;flex-shrink:0;}
+.c-online{position:absolute;bottom:1px;right:1px;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--bg);}
+.c-info{flex:1;min-width:0;}
+.c-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.c-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--t1);}
+.c-time{font-size:11px;color:var(--t3);}
+.c-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.c-preview{font-size:13px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}
+.c-badge{min-width:18px;height:18px;border-radius:9px;background:var(--pink);font-size:10px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;padding:0 5px;flex-shrink:0;}
+
+/* ══════════════════════════════
+   CHAT
+══════════════════════════════ */
+#chatScreen{background:var(--bg);}
+.chat-header{
+  padding:0 18px 14px;
+  display:flex;align-items:center;gap:12px;
+  border-bottom:.5px solid var(--b);flex-shrink:0;
+}
+.back-btn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:10px;flex-shrink:0;}
+.back-btn svg{width:22px;height:22px;fill:none;stroke:var(--t2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.chat-av{width:40px;height:40px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.chat-info{flex:1;}
+.chat-cname{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--t1);}
+.chat-status{font-size:11px;color:var(--green);font-weight:500;}
+.vid-chip{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(255,45,120,.1);border:.5px solid rgba(255,45,120,.22);
+  border-radius:50px;padding:7px 12px;cursor:pointer;flex-shrink:0;
+}
+.vid-chip svg{width:14px;height:14px;fill:none;stroke:var(--pink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.vid-chip span{font-size:11px;font-weight:500;color:var(--pink);}
+.msgs-area{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:6px;}
+.msgs-area::-webkit-scrollbar{display:none;}
+.day-sep{text-align:center;font-size:11px;color:var(--t3);margin:8px 0;}
+.bubble-wrap{display:flex;flex-direction:column;}
+.bubble-wrap.out{align-items:flex-end;}
+.bubble-wrap.in{align-items:flex-start;}
+.bubble{
+  max-width:74%;padding:10px 14px;border-radius:20px;
+  font-size:14px;line-height:1.5;color:var(--t1);word-break:break-word;
+}
+.bubble.out{background:var(--grad);border-bottom-right-radius:4px;}
+.bubble.in{background:var(--s2);border-bottom-left-radius:4px;}
+.btime{font-size:10px;color:var(--t3);margin-top:3px;padding:0 4px;}
+.typing{display:flex;gap:4px;align-items:center;padding:10px 14px;background:var(--s2);border-radius:20px;border-bottom-left-radius:4px;width:fit-content;}
+.tdot{width:5px;height:5px;border-radius:50%;background:var(--t3);animation:tdot .8s ease-in-out infinite;}
+.tdot:nth-child(2){animation-delay:.15s;}
+.tdot:nth-child(3){animation-delay:.3s;}
+@keyframes tdot{0%,100%{opacity:.3;transform:scale(.8);}50%{opacity:1;transform:scale(1.2);}}
+.chat-input-row{
+  padding:10px 16px 24px;
+  display:flex;align-items:center;gap:10px;
+  border-top:.5px solid var(--b);background:var(--bg);flex-shrink:0;
+}
+.input-wrap{
+  flex:1;background:var(--s1);border:.5px solid var(--b);border-radius:26px;
+  display:flex;align-items:center;padding:0 14px;gap:8px;
+}
+.emoji-trigger{background:none;border:none;font-size:20px;cursor:pointer;padding:0;line-height:1;flex-shrink:0;}
+.chat-inp{
+  background:none;border:none;outline:none;
+  font-family:'DM Sans',sans-serif;font-size:14px;color:var(--t1);
+  height:44px;flex:1;
+}
+.chat-inp::placeholder{color:var(--t3);}
+.send-btn{
+  width:44px;height:44px;border-radius:50%;background:var(--grad);border:none;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:transform .1s,opacity .1s;
+}
+.send-btn:active{transform:scale(.91);}
+.send-btn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.emoji-drawer{
+  display:none;padding:12px 18px 10px;
+  background:var(--s1);border-top:.5px solid var(--b);
+  flex-wrap:wrap;gap:8px;flex-shrink:0;
+}
+.emoji-drawer.open{display:flex;}
+.emo{font-size:22px;cursor:pointer;padding:2px;border-radius:8px;transition:background .1s;}
+.emo:active{background:var(--s2);}
+
+/* ══════════════════════════════
+   PROFILE
+══════════════════════════════ */
+#profileScreen{background:var(--bg);}
+.prof-header{padding:0 24px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.prof-scroll{flex:1;overflow-y:auto;padding:20px 24px 100px;}
+.prof-scroll::-webkit-scrollbar{display:none;}
+.prof-card{
+  background:var(--s1);border:.5px solid var(--b);border-radius:24px;
+  padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:24px;
+}
+.prof-av{
+  width:80px;height:80px;border-radius:50%;background:var(--grad);
+  display:flex;align-items:center;justify-content:center;font-size:40px;
+  border:2px solid rgba(255,255,255,.06);position:relative;
+}
+.prof-av-badge{
+  position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;
+  background:var(--pink);border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;
+  cursor:pointer;
+}
+.prof-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--t1);}
+.prof-handle{font-size:13px;color:var(--t2);}
+.prof-stats{display:flex;gap:28px;margin-top:6px;}
+.pstat{text-align:center;}
+.pstat-n{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--t1);}
+.pstat-l{font-size:11px;color:var(--t3);}
+.edit-prof-btn{
+  width:100%;padding:11px;
+  background:rgba(255,45,120,.09);border:.5px solid rgba(255,45,120,.22);
+  border-radius:14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+  color:var(--pink);cursor:pointer;margin-top:4px;transition:background .15s;
+}
+.edit-prof-btn:active{background:rgba(255,45,120,.16);}
+.pref-section{margin-bottom:24px;}
+.pref-title{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;}
+.pref-row{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  background:var(--s1);border:.5px solid var(--b);border-radius:14px;
+  margin-bottom:8px;cursor:pointer;transition:background .12s;
+}
+.pref-row:active{background:var(--s2);}
+.picon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.picon.pk{background:rgba(255,45,120,.12);}
+.picon.pp{background:rgba(123,63,255,.12);}
+.picon.po{background:rgba(255,150,50,.12);}
+.picon.pg{background:rgba(0,230,118,.1);}
+.pref-text{flex:1;}
+.pref-lbl{font-size:14px;color:var(--t1);font-weight:500;}
+.pref-val{font-size:12px;color:var(--t3);margin-top:1px;}
+.pref-arrow{font-size:16px;color:var(--t3);}
+.toggle{width:44px;height:26px;border-radius:13px;background:var(--s3);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.toggle.on{background:var(--pink);}
+.tdot2{position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.35);}
+.toggle.on .tdot2{transform:translateX(18px);}
+.logout-btn{
+  width:100%;padding:13px;background:rgba(255,255,255,.03);
+  border:.5px solid var(--b);border-radius:14px;
+  font-family:'DM Sans',sans-serif;font-size:14px;color:rgba(255,80,80,.65);cursor:pointer;
+}
+
+/* ══════════════════════════════
+   MATCH OVERLAY
+══════════════════════════════ */
+.match-overlay{
+  position:absolute;inset:0;z-index:300;
+  background:linear-gradient(155deg,rgba(255,45,120,.97) 0%,rgba(123,63,255,.97) 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px;
+}
+.match-overlay.show{display:flex;}
+.match-label{font-size:11px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:3px;text-transform:uppercase;}
+.match-title{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:#fff;letter-spacing:-2.5px;line-height:1;}
+.match-avs{display:flex;gap:20px;margin:6px 0;}
+.mav{width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:44px;border:3px solid rgba(255,255,255,.35);}
+.match-names{font-size:14px;font-weight:500;color:rgba(255,255,255,.75);text-align:center;}
+.match-cta-btn{
+  width:100%;max-width:240px;padding:15px;
+  background:#fff;color:var(--pink);border:none;border-radius:50px;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;
+  transition:transform .1s;
+}
+.match-cta-btn:active{transform:scale(.97);}
+.match-next-btn{
+  background:transparent;border:1.5px solid rgba(255,255,255,.28);color:rgba(255,255,255,.7);
+  padding:11px 32px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;
+}
+
+/* ══════════════════════════════
+   SETTINGS MODALS
+══════════════════════════════ */
+.modal-backdrop{
+  position:absolute;inset:0;z-index:400;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(8px);
+  display:none;align-items:flex-end;justify-content:center;
+}
+.modal-backdrop.show{display:flex;}
+.modal-sheet{
+  background:var(--s1);border:.5px solid var(--b2);
+  border-radius:24px 24px 0 0;width:100%;
+  padding:20px 24px 40px;
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);
+}
+.modal-backdrop.show .modal-sheet{transform:translateY(0);}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin:0 auto 20px;}
+.modal-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--t1);margin-bottom:18px;}
+.modal-close{position:absolute;top:20px;right:24px;width:30px;height:30px;border-radius:50%;background:var(--s2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--t2);font-size:16px;}
+
+/* Language option */
+.lang-opt{
+  display:flex;align-items:center;gap:14px;padding:13px 14px;
+  border-radius:14px;cursor:pointer;transition:background .12s;margin-bottom:6px;
+}
+.lang-opt:active,.lang-opt.selected{background:var(--s2);}
+.lang-flag{font-size:22px;flex-shrink:0;}
+.lang-name{flex:1;font-size:15px;color:var(--t1);font-weight:500;}
+.lang-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--b2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,border-color .15s;}
+.lang-opt.selected .lang-check{background:var(--pink);border-color:var(--pink);}
+.lang-check-inner{width:8px;height:8px;border-radius:50%;background:#fff;display:none;}
+.lang-opt.selected .lang-check-inner{display:block;}
+
+/* Interests chips */
+.interests-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.int-chip{
+  padding:8px 14px;border-radius:50px;
+  border:.5px solid var(--b2);background:var(--s2);
+  font-size:13px;color:var(--t2);cursor:pointer;transition:all .15s;
+}
+.int-chip.on{background:rgba(255,45,120,.15);border-color:rgba(255,45,120,.4);color:var(--pink);}
+.save-btn{
+  width:100%;padding:13px;border-radius:14px;
+  background:var(--grad);border:none;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;color:#fff;cursor:pointer;
+  transition:opacity .15s;
+}
+.save-btn:active{opacity:.85;}
+
+/* Age range slider */
+.age-range-display{
+  font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--t1);
+  text-align:center;margin-bottom:20px;
+}
+.range-track{position:relative;height:6px;background:var(--s3);border-radius:3px;margin:0 8px 12px;}
+.range-fill{position:absolute;height:100%;background:var(--grad);border-radius:3px;pointer-events:none;}
+input[type=range]{
+  position:absolute;top:-7px;width:100%;
+  -webkit-appearance:none;appearance:none;background:none;outline:none;pointer-events:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:#fff;border:2px solid var(--pink);cursor:pointer;pointer-events:all;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.range-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);padding:0 8px;margin-bottom:6px;}
+
+/* Edit profile */
+.edit-field{margin-bottom:14px;}
+.edit-label{font-size:11px;font-weight:500;color:var(--t3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;}
+.edit-input{
+  width:100%;background:var(--s2);border:.5px solid var(--b2);border-radius:12px;
+  padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--t1);outline:none;
+  transition:border-color .15s;
+}
+.edit-input:focus{border-color:rgba(255,45,120,.5);}
+.edit-avatar-row{display:flex;justify-content:center;margin-bottom:20px;}
+.edit-av{
+  width:72px;height:72px;border-radius:50%;background:var(--grad);
+  display:flex;align-items:center;justify-content:center;font-size:36px;
+  position:relative;cursor:pointer;
+}
+.edit-av-badge{
+  position:absolute;bottom:0;right:0;width:22px;height:22px;border-radius:50%;
+  background:var(--pink);border:2px solid var(--s1);
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+}
+.avatar-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.av-option{
+  width:44px;height:44px;border-radius:50%;background:var(--s2);border:1.5px solid var(--b);
+  display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;
+  transition:border-color .15s;
+}
+.av-option.selected{border-color:var(--pink);}
+
+/* Plan cards */
+.plan-card{
+  position:relative;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-radius:16px;
+  border:.5px solid var(--b2);background:var(--s2);
+  cursor:pointer;margin-bottom:8px;transition:border-color .15s,background .15s;
+}
+.plan-card:active{background:var(--s3);}
+.plan-card.selected{border-color:var(--pink);background:rgba(255,45,120,.07);}
+.plan-card.featured{border-color:rgba(123,63,255,.5);background:rgba(123,63,255,.07);}
+.plan-card.featured.selected{border-color:var(--pink);}
+.plan-card.gold{border-color:rgba(255,200,0,.3);background:rgba(255,200,0,.04);}
+.plan-card.gold.selected{border-color:#FFD600;}
+.plan-badge-top{
+  position:absolute;top:-1px;right:14px;
+  font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  background:var(--purple);color:#fff;padding:3px 8px;border-radius:0 0 8px 8px;
+}
+.plan-left{display:flex;align-items:center;gap:12px;}
+.plan-icon{font-size:22px;width:36px;text-align:center;flex-shrink:0;}
+.plan-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--t1);}
+.plan-desc{font-size:11px;color:var(--t3);margin-top:1px;}
+.plan-right{display:flex;align-items:center;gap:10px;}
+.plan-price{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--t1);text-align:right;}
+.plan-price span{font-size:10px;font-weight:400;color:var(--t3);}
+.plan-check{
+  width:20px;height:20px;border-radius:50%;border:1.5px solid var(--b2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:background .15s,border-color .15s;font-size:11px;
+}
+.plan-check.on{background:var(--pink);border-color:var(--pink);}
+.plan-check.on::after{content:'✓';color:#fff;font-weight:700;}
+
+/* Feature table */
+.feat-table{margin:16px 0 18px;border-radius:14px;overflow:hidden;border:.5px solid var(--b);}
+.feat-row{display:grid;grid-template-columns:1fr repeat(4,36px);gap:0;padding:8px 12px;align-items:center;border-bottom:.5px solid var(--b);}
+.feat-row:last-child{border-bottom:none;}
+.feat-row.feat-head{background:var(--s2);}
+.feat-row span{font-size:11px;color:var(--t2);text-align:center;}
+.feat-row span:first-child{text-align:left;color:var(--t3);font-size:11px;}
+.feat-row.feat-head span{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;}
+
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+.interests-grid{display:flex;flex-wrap:wrap;gap:8px;max-height:340px;overflow-y:auto;padding-right:4px;}
+.interests-grid::-webkit-scrollbar{width:3px;}
+.interests-grid::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px;}
+.interest-counter{text-align:center;font-size:12px;color:var(--t3);margin:-4px 0 10px;font-weight:500;}
+.pop-counter{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.04);border:.5px solid var(--b);
+  border-radius:50px;padding:7px 14px;cursor:pointer;
+}
+.pop-counter-txt{font-size:12px;color:var(--t2);font-weight:500;}
+.pop-counter-txt strong{color:var(--t1);}
+.pop-bar-wrap{width:70px;height:4px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.pop-bar-fill{height:100%;background:var(--grad);border-radius:2px;transition:width .3s;}
+
+/* Advanced Search Button */
+.adv-search-btn{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(123,63,255,.1);border:.5px solid rgba(123,63,255,.35);
+  border-radius:50px;padding:9px 18px;cursor:pointer;
+  color:var(--t2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  transition:background .2s,border-color .2s;
+}
+.adv-search-btn:active{background:rgba(123,63,255,.2);}
+.adv-search-btn svg{color:var(--purple);flex-shrink:0;}
+.adv-badge{
+  font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+  background:var(--purple);color:#fff;padding:2px 7px;border-radius:50px;margin-left:2px;
+}
+
+/* Advanced Search Modal */
+.adv-section-title{font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.6px;text-transform:uppercase;margin:16px 0 10px;}
+.adv-interests-grid{display:flex;flex-wrap:wrap;gap:7px;max-height:200px;overflow-y:auto;padding-right:2px;margin-bottom:4px;}
+.adv-interests-grid::-webkit-scrollbar{width:3px;}
+.adv-interests-grid::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px;}
+.adv-chip{
+  padding:7px 13px;border-radius:50px;
+  background:var(--s2);border:.5px solid var(--b);
+  font-size:12px;color:var(--t2);cursor:pointer;transition:all .15s;
+  white-space:nowrap;
+}
+.adv-chip.on{background:rgba(123,63,255,.18);border-color:var(--purple);color:var(--t1);}
+.adv-chip:active{transform:scale(.94);}
+.adv-filter-hint{font-size:11px;color:var(--t3);margin-bottom:2px;}
+.adv-search-launch{
+  width:100%;padding:14px;border-radius:16px;
+  background:var(--grad);border:none;cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#fff;
+  margin-top:20px;transition:opacity .15s;
+}
+.adv-search-launch:active{opacity:.85;}
+.adv-locked-overlay{
+  position:absolute;inset:0;border-radius:24px;
+  background:rgba(8,8,15,.88);backdrop-filter:blur(6px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  z-index:5;
+}
+.adv-locked-icon{font-size:40px;}
+.adv-locked-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--t1);}
+.adv-locked-sub{font-size:13px;color:var(--t2);text-align:center;line-height:1.5;padding:0 20px;}
+.adv-upgrade-btn{
+  padding:12px 28px;border-radius:50px;background:var(--grad);border:none;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:#fff;
+  cursor:pointer;margin-top:4px;
+}
+.modal-sheet-rel{position:relative;overflow:hidden;}
+</style>
+</head>
+<body>
+<div class="device" id="app">
+
+  <!-- ═══ HOME ═══ -->
+  <div class="screen active" id="homeScreen">
+    <div class="sbar">
+      <span class="sbar-time" id="clockTime">12:00</span>
+      <div class="sbar-icons">
+        <svg viewBox="0 0 24 24"><path d="M1 6l5.5 5.5L12 6l5.5 5.5L23 6"/></svg>
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="2"/><path d="M22 11h2v5h-2"/></svg>
+      </div>
+    </div>
+    <div class="home-header">
+      <div class="logo">Pop<em>yfind</em></div>
+      <button class="prof-av-btn" onclick="nav('profileScreen')">😊</button>
+    </div>
+    <div class="home-hero">
+      <div class="hero-ring-wrap">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <button class="cta-balloon" onclick="startSearch()">
+          <svg class="b-body" width="110" height="136" viewBox="0 0 80 100" fill="none">
+            <ellipse cx="40" cy="38" rx="30" ry="34" fill="#FF2D78"/>
+            <ellipse cx="32" cy="25" rx="9" ry="6.5" fill="rgba(255,255,255,0.25)" transform="rotate(-22,32,25)"/>
+            <ellipse cx="50" cy="33" rx="4" ry="3" fill="rgba(255,255,255,0.12)" transform="rotate(-10,50,33)"/>
+            <path d="M40 72 Q44.5 83 40 94 Q35.5 83 40 72" stroke="#FF2D78" stroke-width="2.5" fill="none"/>
+            <circle cx="40" cy="96" r="4" fill="#FF2D78" opacity="0.35"/>
+          </svg>
+        </button>
+      </div>
+      <div class="hero-label">Find your match</div>
+      <div class="hero-sub">Tap the balloon to start a live session</div>
+      <div class="online-pill">
+        <div class="blink"></div>
+        <span class="online-txt" id="onlineCount">2 847 online</span>
+      </div>
+      <div class="pop-counter" onclick="openModal('modalPro')" id="popCounterPill">
+        <span class="pop-counter-txt"><strong id="popsLeft">10</strong> pops left today</span>
+        <div class="pop-bar-wrap"><div class="pop-bar-fill" id="popBarFill" style="width:100%"></div></div>
+      </div>
+      <!-- Advanced Search -->
+      <button class="adv-search-btn" id="advSearchBtn" onclick="openAdvancedSearch()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        Advanced Search
+        <span class="adv-badge">Plus</span>
+      </button>
+    </div>
+    <div class="home-recents">
+      <div class="recents-title">Recents</div>
+      <div class="recents-row" id="recentsRow"></div>
+    </div>
+  </div>
+
+  <!-- ═══ SEARCH ═══ -->
+  <div class="screen" id="searchScreen">
+    <div style="position:absolute;top:0;left:0;right:0;padding:52px 20px 0;display:flex;align-items:center;">
+      <div onclick="cancelSearch()" style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(240,240,248,.6)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </div>
+    <div class="search-orb">🎈</div>
+    <div class="search-title" id="searchTitle">Connecting...</div>
+    <div class="search-dots"><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div></div>
+    <div class="search-count" id="searchCount">Looking for a partner</div>
+    <button class="cancel-btn" onclick="cancelSearch()">Cancel</button>
+  </div>
+
+  <!-- ═══ CALL ═══ -->
+  <div class="screen" id="callScreen">
+    <div class="call-remote" id="callRemote">
+      <div class="call-remote-bg" id="callBg"></div>
+      <span class="call-remote-emoji" id="callEmoji">🧑‍🎨</span>
+      <video id="remoteVid" autoplay playsinline style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>
+    </div>
+    <div class="call-topbar">
+      <div class="call-chip">
+        <div class="call-av" id="callAv">🧑‍🎨</div>
+        <div>
+          <div class="call-name" id="callName">Camille</div>
+          <div class="call-timer-row">
+            <div class="live-dot"></div>
+            <span class="call-timer" id="callTimer">00:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="live-badge">LIVE</div>
+    </div>
+    <div class="self-pip" id="selfPip">
+      <span id="selfEmoji" style="font-size:36px;">😊</span>
+      <video id="localVid" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;"></video>
+    </div>
+    <div class="call-bottom">
+      <div class="tool-row">
+        <div class="tool-btn" id="micBtn" onclick="toggleMic()">
+          <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+        </div>
+        <div class="tool-btn" id="camBtn" onclick="toggleCam()">
+          <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+        <div class="tool-btn" onclick="flipCam()">
+          <svg viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10"/><path d="M3.51 15a9 9 0 0 0 14.85 3.36L23 14"/></svg>
+        </div>
+        <div class="tool-btn" onclick="endCall()" style="background:rgba(255,45,120,.3);border-color:rgba(255,45,120,.5);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/><line x1="9" y1="12" x2="20" y2="12"/></svg>
+        </div>
+      </div>
+      <div class="call-actions">
+        <button class="bal-wrap" onclick="doPop('skip')">
+          <svg id="blSkip" width="72" height="88" viewBox="0 0 80 100" fill="none">
+            <ellipse cx="40" cy="38" rx="27" ry="31" fill="#FF2D78"/>
+            <ellipse cx="33" cy="27" rx="7" ry="5" fill="rgba(255,255,255,0.26)" transform="rotate(-20,33,27)"/>
+            <path d="M40 69 Q43 77 40 85 Q37 77 40 69" stroke="#FF2D78" stroke-width="2" fill="none"/>
+            <circle cx="40" cy="87" r="3" fill="#FF2D78" opacity="0.4"/>
+          </svg>
+          <span class="bal-lbl">skip</span>
+        </button>
+        <div class="match-timer-wrap">
+          <div class="match-ring-outer">
+            <svg class="match-ring-svg" viewBox="0 0 80 80">
+              <defs>
+                <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7B3FFF"/>
+                  <stop offset="100%" stop-color="#FF2D78"/>
+                </linearGradient>
+              </defs>
+              <circle class="match-ring-bg" cx="40" cy="40" r="35"/>
+              <circle class="match-ring-arc" id="matchArc" cx="40" cy="40" r="35"/>
+            </svg>
+            <div class="match-ring-label">
+              <span class="match-ring-num" id="matchCountdown">60</span>
+              <span class="match-ring-sub">match</span>
+            </div>
+          </div>
+          <div class="match-hint">Stay 1 min<br>to match ✨</div>
+        </div>
+      </div>
+    </div>
+    <canvas class="pop-canvas" id="popCanvas"></canvas>
+  </div>
+
+  <!-- ═══ MESSAGES ═══ -->
+  <div class="screen" id="messagesScreen">
+    <div class="sbar"><span class="sbar-time" id="clockTime2">12:00</span></div>
+    <div class="msg-header">
+      <div class="page-title">Messages</div>
+      <button class="icon-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+    </div>
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search..." oninput="filterConvs(this.value)"/>
+    </div>
+    <div class="conv-scroll" id="convList"></div>
+  </div>
+
+  <!-- ═══ CHAT ═══ -->
+  <div class="screen" id="chatScreen">
+    <div class="sbar"><span class="sbar-time" id="clockTime3">12:00</span></div>
+    <div class="chat-header">
+      <div class="back-btn" onclick="nav('messagesScreen')">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+      <div class="chat-av" id="chatAv">🧑‍🎨</div>
+      <div class="chat-info">
+        <div class="chat-cname" id="chatName">Camille</div>
+        <div class="chat-status">Online</div>
+      </div>
+      <div class="vid-chip" onclick="callFromChat()">
+        <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>Call</span>
+      </div>
+    </div>
+    <div class="msgs-area" id="msgsArea"></div>
+    <div class="emoji-drawer" id="emojiDrawer"></div>
+    <div class="chat-input-row">
+      <div class="input-wrap">
+        <button class="emoji-trigger" onclick="toggleEmoji()">🙂</button>
+        <input class="chat-inp" id="chatInp" placeholder="Message..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+      </div>
+      <button class="send-btn" onclick="sendMsg()">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ PROFILE ═══ -->
+  <div class="screen" id="profileScreen">
+    <div class="sbar"><span class="sbar-time" id="clockTime4">12:00</span></div>
+    <div class="prof-header">
+      <div class="page-title">My profile</div>
+      <button class="icon-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </div>
+    <div class="prof-scroll">
+      <div class="prof-card">
+        <div class="prof-av">😊<div class="prof-av-badge">✏️</div></div>
+        <div class="prof-name">You</div>
+        <div class="prof-handle">@me · Paris 🇫🇷</div>
+        <div class="prof-stats">
+          <div class="pstat"><div class="pstat-n" id="statM">0</div><div class="pstat-l">matches</div></div>
+          <div class="pstat"><div class="pstat-n" id="statS">0</div><div class="pstat-l">sessions</div></div>
+          <div class="pstat"><div class="pstat-n">4.8</div><div class="pstat-l">rating ⭐</div></div>
+        </div>
+        <button class="edit-prof-btn" onclick="openModal('modalEdit')">Edit profile</button>
+      </div>
+      <div class="pref-section">
+        <div class="pref-title">Preferences</div>
+        <div class="pref-row" onclick="toggleNotifs(this)">
+          <div class="picon pk">🔔</div>
+          <div class="pref-text"><div class="pref-lbl">Notifications</div><div class="pref-val" id="notifVal">Matches and messages</div></div>
+          <div class="toggle on" id="notifToggle" onclick="event.stopPropagation();toggleNotifs(this.closest('.pref-row'))"><div class="tdot2"></div></div>
+        </div>
+        <div class="pref-row" onclick="openModal('modalLanguage')">
+          <div class="picon pp">🌍</div>
+          <div class="pref-text"><div class="pref-lbl">Language</div><div class="pref-val" id="langVal">English</div></div>
+          <div class="pref-arrow">›</div>
+        </div>
+        <div class="pref-row" onclick="openModal('modalInterests')">
+          <div class="picon po">🎯</div>
+          <div class="pref-text"><div class="pref-lbl">Interests</div><div class="pref-val" id="interestsVal">Art, music, tech</div></div>
+          <div class="pref-arrow">›</div>
+        </div>
+        <div class="pref-row" onclick="togglePrivacy(this)">
+          <div class="picon pg">🔒</div>
+          <div class="pref-text"><div class="pref-lbl">Privacy</div><div class="pref-val" id="privacyVal">Profile visible</div></div>
+          <div class="toggle on" id="privacyToggle" onclick="event.stopPropagation();togglePrivacy(this.closest('.pref-row'))"><div class="tdot2"></div></div>
+        </div>
+        <div class="pref-row" onclick="openModal('modalAge')">
+          <div class="picon pk">🎂</div>
+          <div class="pref-text"><div class="pref-lbl">Age range</div><div class="pref-val" id="ageVal">18–35 years</div></div>
+          <div class="pref-arrow">›</div>
+        </div>
+      </div>
+      <div class="pref-section">
+        <div class="pref-title">Account</div>
+        <div class="pref-row" onclick="openModal('modalPro')">
+          <div class="picon pp">💳</div>
+          <div class="pref-text"><div class="pref-lbl">Subscription</div><div class="pref-val" id="subVal">Free</div></div>
+          <div id="proBadgeBtn" style="font-size:11px;font-weight:600;color:var(--pink);background:rgba(255,45,120,.1);padding:4px 10px;border-radius:50px;">Upgrade</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="handleLogout()">Log out</button>
+    </div>
+  </div>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-item active" id="nav-home" onclick="nav('homeScreen')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><polyline points="9 21 9 13 15 13 15 21"/></svg>
+      </div>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" id="nav-messages" onclick="nav('messagesScreen')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <div class="nav-badge" id="msgBadge"></div>
+      </div>
+      <span class="nav-label">Messages</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="nav('profileScreen')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <span class="nav-label">Profile</span>
+    </div>
+  </nav>
+
+  <!-- ═══ MATCH OVERLAY ═══ -->
+  <div class="match-overlay" id="matchOverlay">
+    <div class="match-label">It's a</div>
+    <div class="match-title">Match 💗</div>
+    <div class="match-avs">
+      <div class="mav">😊</div>
+      <div class="mav" id="matchAv">🧑‍🎨</div>
+    </div>
+    <div class="match-names" id="matchNames">You & Camille matched!</div>
+    <button class="match-cta-btn" id="matchMsgBtn">Send a message 💬</button>
+    <button class="match-next-btn" onclick="continueExploring()">Keep exploring</button>
+  </div>
+
+</div><!-- /device -->
+
+<!-- ═══ MODAL: ADVANCED SEARCH ═══ -->
+<div class="modal-backdrop" id="modalAdvSearch" onclick="closeModal('modalAdvSearch',event)">
+  <div class="modal-sheet modal-sheet-rel" style="max-height:90vh;overflow-y:auto;padding-bottom:36px;">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modalAdvSearch')">✕</button>
+    <div style="text-align:center;font-size:26px;margin-bottom:2px;">🔍</div>
+    <div class="modal-title" style="text-align:center;margin-bottom:2px;">Advanced Search</div>
+    <div style="text-align:center;font-size:13px;color:var(--t2);margin-bottom:6px;">Find someone with specific interests & age</div>
+
+    <!-- Interests filter -->
+    <div class="adv-section-title">Interests to search for</div>
+    <div class="adv-filter-hint" id="advChipHint">Select up to 3 interests</div>
+    <div class="adv-interests-grid" id="advInterestGrid"></div>
+
+    <!-- Age filter -->
+    <div class="adv-section-title">Age range</div>
+    <div class="age-range-display" id="advAgeDisplay">18 – 35</div>
+    <div class="range-track">
+      <div class="range-fill" id="advAgeFill"></div>
+      <input type="range" id="advAgeMin" min="18" max="65" value="18" oninput="updateAdvAge()">
+      <input type="range" id="advAgeMax" min="18" max="65" value="35" oninput="updateAdvAge()">
+    </div>
+    <div class="range-labels"><span>18</span><span>65+</span></div>
+
+    <button class="adv-search-launch" onclick="launchAdvancedSearch()">
+      🎯 Start Targeted Search
+    </button>
+
+    <!-- Lock overlay shown to free/starter users -->
+    <div class="adv-locked-overlay" id="advLockedOverlay">
+      <div class="adv-locked-icon">🔒</div>
+      <div class="adv-locked-title">Plus feature</div>
+      <div class="adv-locked-sub">Advanced search with interest & age filters is available from the <strong style="color:var(--t1)">Plus</strong> plan.</div>
+      <button class="adv-upgrade-btn" onclick="closeModal('modalAdvSearch');openModal('modalPro')">Upgrade to Plus 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: LANGUAGE ═══ -->
+<div class="modal-backdrop" id="modalLanguage" onclick="closeModal('modalLanguage',event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modalLanguage')">✕</button>
+    <div class="modal-title">Language</div>
+    <div id="langList"></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: INTERESTS ═══ -->
+<div class="modal-backdrop" id="modalInterests" onclick="closeModal('modalInterests',event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modalInterests')">✕</button>
+    <div class="modal-title">My interests</div>
+    <div class="interest-counter" id="interestCounter">0/3</div>
+    <div class="interests-grid" id="interestGrid"></div>
+    <button class="save-btn" onclick="saveInterests()">Save</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL: AGE RANGE ═══ -->
+<div class="modal-backdrop" id="modalAge" onclick="closeModal('modalAge',event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modalAge')">✕</button>
+    <div class="modal-title">Age range</div>
+    <div class="age-range-display" id="ageDisplay">18 – 35</div>
+    <div class="range-track">
+      <div class="range-fill" id="ageFill"></div>
+      <input type="range" id="ageMin" min="18" max="65" value="18" oninput="updateAgeRange()">
+      <input type="range" id="ageMax" min="18" max="65" value="35" oninput="updateAgeRange()">
+    </div>
+    <div class="range-labels"><span>18</span><span>65+</span></div>
+    <button class="save-btn" onclick="saveAge()">Save</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL: EDIT PROFILE ═══ -->
+<div class="modal-backdrop" id="modalEdit" onclick="closeModal('modalEdit',event)">
+  <div class="modal-sheet" style="max-height:85vh;overflow-y:auto;">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modalEdit')">✕</button>
+    <div class="modal-title">Edit profile</div>
+    <div class="edit-avatar-row">
+      <div class="edit-av" id="editAvPreview" onclick="document.getElementById('avatarPicker').style.display=document.getElementById('avatarPicker').style.display==='none'?'flex':'none'">
+        <span id="editAvEmoji">😊</span>
+        <div class="edit-av-badge">✏️</div>
+      </div>
+    </div>
+    <div class="avatar-picker" id="avatarPicker" style="display:none;margin-bottom:16px;"></div>
+    <div class="edit-field">
+      <div class="edit-label">Name</div>
+      <input class="edit-input" id="editName" type="text" placeholder="Your name" value="You">
+    </div>
+    <div class="edit-field">
+      <div class="edit-label">City</div>
+      <input class="edit-input" id="editCity" type="text" placeholder="Your city" value="Paris 🇫🇷">
+    </div>
+    <div class="edit-field">
+      <div class="edit-label">Bio</div>
+      <input class="edit-input" id="editBio" type="text" placeholder="A few words about you…">
+    </div>
+    <button class="save-btn" onclick="saveProfile()">Save profile</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL: SUBSCRIPTION ═══ -->
+<div class="modal-backdrop" id="modalPro" onclick="closeModal('modalPro',event)">
+  <div class="modal-sheet" style="padding-bottom:36px;max-height:92vh;overflow-y:auto;">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modalPro')">✕</button>
+    <div style="text-align:center;margin-bottom:4px;font-size:28px;">🎈</div>
+    <div class="modal-title" style="text-align:center;margin-bottom:4px;">Choose your plan</div>
+    <div style="text-align:center;font-size:13px;color:var(--t2);margin-bottom:20px;">More pops, more matches</div>
+
+    <!-- Plan cards -->
+    <div class="plan-card" id="planFree" onclick="selectPlan('free')">
+      <div class="plan-left">
+        <div class="plan-icon">🆓</div>
+        <div>
+          <div class="plan-name">Free</div>
+          <div class="plan-desc">10 pops / day</div>
+        </div>
+      </div>
+      <div class="plan-right">
+        <div class="plan-price">$0</div>
+        <div class="plan-check" id="checkFree"></div>
+      </div>
+    </div>
+
+    <div class="plan-card featured" id="planStarter" onclick="selectPlan('starter')">
+      <div class="plan-badge-top">Popular</div>
+      <div class="plan-left">
+        <div class="plan-icon">🎨</div>
+        <div>
+          <div class="plan-name">Starter</div>
+          <div class="plan-desc">20 pops/day · Balloon skins</div>
+        </div>
+      </div>
+      <div class="plan-right">
+        <div class="plan-price">$5.99<span>/mo</span></div>
+        <div class="plan-check" id="checkStarter"></div>
+      </div>
+    </div>
+
+    <div class="plan-card" id="planPlus" onclick="selectPlan('plus')">
+      <div class="plan-left">
+        <div class="plan-icon">🚀</div>
+        <div>
+          <div class="plan-name">Plus</div>
+          <div class="plan-desc">50 pops/day · Advanced filters · See likes</div>
+        </div>
+      </div>
+      <div class="plan-right">
+        <div class="plan-price">$10.99<span>/mo</span></div>
+        <div class="plan-check" id="checkPlus"></div>
+      </div>
+    </div>
+
+    <div class="plan-card gold" id="planUltra" onclick="selectPlan('ultra')">
+      <div class="plan-left">
+        <div class="plan-icon">👑</div>
+        <div>
+          <div class="plan-name">Ultra</div>
+          <div class="plan-desc">∞ pops · All features · Priority queue</div>
+        </div>
+      </div>
+      <div class="plan-right">
+        <div class="plan-price">$39.99<span>/mo</span></div>
+        <div class="plan-check" id="checkUltra"></div>
+      </div>
+    </div>
+
+    <!-- Feature comparison -->
+    <div class="feat-table">
+      <div class="feat-row feat-head">
+        <span></span><span>Free</span><span>Starter</span><span>Plus</span><span>Ultra</span>
+      </div>
+      <div class="feat-row"><span>Pops/day</span><span>10</span><span>20</span><span>50</span><span>∞</span></div>
+      <div class="feat-row"><span>Balloon skins</span><span>❌</span><span>✅</span><span>✅</span><span>✅</span></div>
+      <div class="feat-row"><span>Advanced filters</span><span>❌</span><span>❌</span><span>✅</span><span>✅</span></div>
+      <div class="feat-row"><span>See who liked you</span><span>❌</span><span>❌</span><span>✅</span><span>✅</span></div>
+      <div class="feat-row"><span>Priority queue</span><span>❌</span><span>❌</span><span>❌</span><span>✅</span></div>
+      <div class="feat-row"><span>No ads</span><span>❌</span><span>✅</span><span>✅</span><span>✅</span></div>
+    </div>
+
+    <button class="save-btn" id="planCta" onclick="activatePlan()">Continue with Free</button>
+    <div style="text-align:center;font-size:11px;color:var(--t3);margin-top:10px;">Cancel anytime · Billed monthly</div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: POP LIMIT ═══ -->
+<div class="modal-backdrop" id="modalLimit" onclick="closeModal('modalLimit',event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modalLimit')">✕</button>
+    <div style="text-align:center;font-size:52px;margin-bottom:10px;">🎈</div>
+    <div class="modal-title" style="text-align:center;">Daily limit reached</div>
+    <div style="text-align:center;font-size:13px;color:var(--t2);margin:8px 0 20px;line-height:1.6;" id="limitMsg">You've used all <strong style="color:var(--t1)">10 pops</strong> for today.<br>Upgrade to pop more!</div>
+    <button class="save-btn" onclick="closeModal('modalLimit');openModal('modalPro')">See plans 🚀</button>
+    <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--t3);cursor:pointer;" onclick="closeModal('modalLimit')">Maybe later</div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const PROFILES = [
+  {name:"Camille",emoji:"🧑‍🎨",bg:"linear-gradient(155deg,#2a0840 0%,#0a0616 100%)"},
+  {name:"Readcas",  emoji:"🧗",  bg:"linear-gradient(155deg,#082040 0%,#030c18 100%)"},
+  {name:"Inès",   emoji:"🌸",  bg:"linear-gradient(155deg,#3a0828 0%,#100410 100%)"},
+  {name:"Tom",    emoji:"🎸",  bg:"linear-gradient(155deg,#181840 0%,#07071a 100%)"},
+  {name:"Léa",    emoji:"🏛",  bg:"linear-gradient(155deg,#2a1408 0%,#0e0606 100%)"},
+  {name:"Axel",   emoji:"🏄",  bg:"linear-gradient(155deg,#083028 0%,#021410 100%)"},
+  {name:"Sarah",  emoji:"🎨",  bg:"linear-gradient(155deg,#300a40 0%,#100514 100%)"},
+];
+const EMOJIS = ['😄','😂','🥰','😍','🤩','😎','🙌','🔥','💯','❤️','💜','🎉','✨','🎈','👋','😊','🤣','😇','🥳','💬','😏','🫡','💪','🫶'];
+const BOT_REPLIES = ["Haha 😄","So cool!","Absolutely 🔥","That's true!","You're nice 😊","Shall we meet again?","👋 coucou","Totally agree!","Tell me more","I love this chat"];
+
+// ── STATE ──
+let curP = 0, timerInt = null, timerSec = 0;
+let localStream = null, callBusy = false, muteMic = false, muteVid = false;
+let matchCount = 0, sessionCount = 0, activeChatId = null;
+let convs = {}; // {id: {name,emoji,unread,lastMsg,time,msgs[]}}
+let recentMatches = [];
+
+// ── CLOCK ──
+function updateClock(){
+  const t = new Date();
+  const s = t.getHours().toString().padStart(2,'0')+':'+t.getMinutes().toString().padStart(2,'0');
+  document.querySelectorAll('[id^="clockTime"]').forEach(el=>el.textContent=s);
+}
+updateClock();setInterval(updateClock,10000);
+
+// ── ONLINE COUNTER ──
+setInterval(()=>{
+  const n = 2700+Math.floor(Math.random()*500);
+  document.getElementById('onlineCount').textContent=n.toLocaleString('fr-FR')+' online';
+},8000);
+
+// ── INIT CONVS ──
+function initConvs(){
+  PROFILES.slice(0,4).forEach((p,i)=>{
+    convs[i]={name:p.name,emoji:p.emoji,unread:i<2?i+1:0,lastMsg:["Hey there! 👋","Great session!","You're nice 😊","See you soon!"][i],time:["now","2h","yesterday","Mon."][i],msgs:[
+      {out:false,text:"Heyy! 👋",time:["now","2h","yesterday","Mon."][i]},
+      {out:true, text:"Hey 😊 How are you?",time:["now","2h","yesterday","Mon."][i]},
+      {out:false,text:["Hey there! 👋","Great session!","You're nice 😊","See you soon!"][i],time:["now","2h","yesterday","Mon."][i]},
+    ]};
+  });
+  renderConvs();renderRecents();
+}
+
+// ── RECENTS ──
+function renderRecents(){
+  const row=document.getElementById('recentsRow');
+  row.innerHTML='';
+  PROFILES.slice(0,5).forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.className='recent-av';
+    el.innerHTML=`<div class="rav-ring"><div class="rav-inner">${p.emoji}</div></div><span class="rav-name">${p.name}</span>`;
+    el.onclick=()=>{activeChatId=i;openChat(i);};
+    row.appendChild(el);
+  });
+}
+
+// ── NAVIGATION ──
+const SCREEN_NAV = {homeScreen:'nav-home',messagesScreen:'nav-messages',profileScreen:'nav-profile'};
+const NO_NAVBAR = ['searchScreen','callScreen','chatScreen'];
+function nav(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(SCREEN_NAV[id]) document.getElementById(SCREEN_NAV[id]).classList.add('active');
+  document.getElementById('navbar').style.display = NO_NAVBAR.includes(id)?'none':'flex';
+}
+
+// ── SEARCH → CALL ──
+let searchInt=null;
+function cancelSearch(){
+  clearInterval(searchInt);
+  nav('homeScreen');
+}
+
+function startSearch(){
+  nav('searchScreen');
+  let n=0,cnt=0;
+  const titles=["Connecting...","Matching you up...","Almost there...","Found!"];
+  const subs=["Looking for a partner","Analysing preferences","Connecting to peer","Opening live"];
+  searchInt=setInterval(()=>{
+    n=(n+1)%4;cnt+=Math.floor(Math.random()*90+20);
+    document.getElementById('searchTitle').textContent=titles[n];
+    document.getElementById('searchCount').textContent=subs[n];
+  },500);
+  setTimeout(()=>{
+    clearInterval(searchInt);
+    curP=Math.floor(Math.random()*PROFILES.length);
+    loadCallProfilee(curP);startCall();
+  },2000);
+}
+
+function loadCallProfilee(i){
+  const p=PROFILES[i%PROFILES.length];
+  document.getElementById('callBg').style.background=p.bg;
+  document.getElementById('callEmoji').textContent=p.emoji;
+  document.getElementById('callAv').textContent=p.emoji;
+  document.getElementById('callName').textContent=p.name;
+  document.getElementById('matchAv').textContent=p.emoji;
+  document.getElementById('matchNames').textContent='You & '+p.name+' matched!';
+}
+
+const MATCH_DURATION = 60; // seconds
+let matchSecsLeft = MATCH_DURATION;
+let matchCountdownInt = null;
+const ARC_CIRCUMFERENCE = 2 * Math.PI * 35; // r=35 → ~219.9
+
+function startMatchCountdown(){
+  clearInterval(matchCountdownInt);
+  matchSecsLeft = MATCH_DURATION;
+  updateMatchRing();
+  matchCountdownInt = setInterval(()=>{
+    matchSecsLeft--;
+    updateMatchRing();
+    if(matchSecsLeft <= 0){
+      clearInterval(matchCountdownInt);
+      autoMatch();
+    }
+  }, 1000);
+}
+
+function stopMatchCountdown(){
+  clearInterval(matchCountdownInt);
+  matchSecsLeft = MATCH_DURATION;
+  updateMatchRing();
+}
+
+function updateMatchRing(){
+  const arc = document.getElementById('matchArc');
+  const label = document.getElementById('matchCountdown');
+  if(!arc || !label) return;
+  const progress = matchSecsLeft / MATCH_DURATION; // 1→0
+  const offset = ARC_CIRCUMFERENCE * (1 - progress);
+  arc.style.strokeDasharray = ARC_CIRCUMFERENCE;
+  arc.style.strokeDashoffset = offset;
+  label.textContent = matchSecsLeft;
+  // Turn arc red in last 10s
+  arc.classList.toggle('urgent', matchSecsLeft <= 10);
+  // Pulse label in last 10s
+  label.style.color = matchSecsLeft <= 10 ? 'var(--pink)' : '#fff';
+}
+
+function autoMatch(){
+  if(callBusy) return;
+  callBusy = true;
+  stopCall();
+  matchCount++; document.getElementById('statM').textContent = matchCount;
+  addNewConv(curP);
+  // Show match overlay with auto-match message
+  document.getElementById('matchNames').textContent = 'Vous avez survécu à la minute — c\'est un Match ! 🎉';
+  document.getElementById('matchOverlay').classList.add('show');
+  document.getElementById('matchMsgBtn').onclick = () => openMatchChat(curP);
+}
+
+async function startCall(){
+  nav('callScreen');
+  timerSec=0;callBusy=false;
+  timerInt=setInterval(()=>{
+    timerSec++;
+    const m=String(Math.floor(timerSec/60)).padStart(2,'0');
+    const s=String(timerSec%60).padStart(2,'0');
+    document.getElementById('callTimer').textContent=m+':'+s;
+  },1000);
+  startMatchCountdown();
+  sessionCount++;document.getElementById('statS').textContent=sessionCount;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});
+    localStream=stream;
+    const lv=document.getElementById('localVid');
+    lv.srcObject=stream;lv.style.display='block';
+    document.getElementById('selfEmoji').style.display='none';
+  }catch(e){}
+}
+
+function stopCall(){
+  clearInterval(timerInt);timerSec=0;
+  stopMatchCountdown();
+  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+  const lv=document.getElementById('localVid');
+  lv.style.display='none';lv.srcObject=null;
+  document.getElementById('selfEmoji').style.display='';
+}
+
+function endCall(){
+  stopCall();
+  nav('homeScreen');
+}
+
+function toggleMic(){
+  muteMic=!muteMic;
+  if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=!muteMic);
+  document.getElementById('micBtn').classList.toggle('muted',muteMic);
+}
+function toggleCam(){
+  muteVid=!muteVid;
+  if(localStream)localStream.getVideoTracks().forEach(t=>t.enabled=!muteVid);
+  document.getElementById('camBtn').classList.toggle('muted',muteVid);
+}
+function flipCam(){
+  if(!localStream)return;
+  const t=localStream.getVideoTracks()[0];if(!t)return;
+  const fm=t.getSettings().facingMode==='user'?'environment':'user';
+  navigator.mediaDevices.getUserMedia({video:{facingMode:fm},audio:true})
+    .then(s=>{localStream.getVideoTracks().forEach(tr=>tr.stop());document.getElementById('localVid').srcObject=s;localStream=s;})
+    .catch(()=>{});
+}
+
+// ── POP ──
+function doPop(action){
+  if(callBusy)return;
+
+  // Check daily pop limit
+  const limit = PLANS[settings.plan].popsPerDay;
+  if(limit !== Infinity && settings.popsUsedToday >= limit){
+    stopCall();
+    nav('homeScreen');
+    setTimeout(()=>{
+      const msg = `You've used all <strong style="color:var(--t1)">${limit} pops</strong> for today.<br>Upgrade to pop more!`;
+      document.getElementById('limitMsg').innerHTML = msg;
+      openModal('modalLimit');
+    }, 200);
+    return;
+  }
+
+  callBusy=true;
+  settings.popsUsedToday++;
+  updatePopCounter();
+
+  const svgEl=document.getElementById('blSkip');
+  burstParticles('#FF2D78');
+  svgEl.style.transition='transform .3s cubic-bezier(.36,.07,.19,.97),opacity .3s';
+  svgEl.style.transform='scale(1.5)';svgEl.style.opacity='0';
+  setTimeout(()=>{
+    svgEl.style.transition='none';svgEl.style.transform='scale(1)';svgEl.style.opacity='1';
+    stopCall();
+    curP=(curP+1)%PROFILES.length;
+    loadCallProfilee(curP);startCall();
+  },340);
+}
+
+function burstParticles(color){
+  const cv=document.getElementById('popCanvas');
+  cv.width=390;cv.height=844;
+  const ctx=cv.getContext('2d');
+  const cx=195,cy=720;
+  const cols=[color,'#FFD600','#fff','rgba(255,255,255,.5)',color];
+  const pts=Array.from({length:28},()=>({
+    x:cx,y:cy,
+    vx:(Math.random()-.5)*22,vy:(Math.random()-1.4)*20,
+    r:3+Math.random()*7,c:cols[Math.floor(Math.random()*cols.length)],
+    life:1,d:.032+Math.random()*.03
+  }));
+  let af;
+  (function draw(){
+    ctx.clearRect(0,0,390,844);
+    let alive=false;
+    pts.forEach(p=>{
+      if(p.life<=0)return;alive=true;
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.5;p.life-=p.d;
+      ctx.globalAlpha=Math.max(0,p.life);
+      ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    if(alive)af=requestAnimationFrame(draw);
+    else{ctx.clearRect(0,0,390,844);cancelAnimationFrame(af);}
+  })();
+}
+
+function continueExploring(){
+  document.getElementById('matchOverlay').classList.remove('show');
+  curP=(curP+1)%PROFILES.length;
+  loadCallProfilee(curP);startCall();
+}
+
+// ── CONVS ──
+function addNewConv(pid){
+  const p=PROFILES[pid%PROFILES.length];
+  const id='m'+matchCount;
+  convs[id]={name:p.name,emoji:p.emoji,unread:1,lastMsg:"New match 🎉 Say hello!",time:"now",msgs:[
+    {out:false,text:"Hey, we just matched 🎉",time:"now"},
+  ]};
+  renderConvs();updateBadge();
+}
+
+function renderConvs(filter=''){
+  const list=document.getElementById('convList');
+  list.innerHTML='';
+  let hasRecent=false,hasOlder=false;
+  Object.entries(convs).forEach(([id,c])=>{
+    if(filter&&!c.name.toLowerCase().includes(filter.toLowerCase()))return;
+    const isRecent=(c.time==='now'||c.time==='2h');
+    if(isRecent&&!hasRecent){list.insertAdjacentHTML('beforeend','<div class="sec-label">Recents</div>');hasRecent=true;}
+    if(!isRecent&&!hasOlder){list.insertAdjacentHTML('beforeend','<div class="sec-label">Older</div>');hasOlder=true;}
+    const div=document.createElement('div');
+    div.className='conv-item';
+    div.onclick=()=>openChat(id);
+    div.innerHTML=`
+      <div class="c-av">${c.emoji}<div class="c-online"></div></div>
+      <div class="c-info">
+        <div class="c-top"><span class="c-name">${c.name}</span><span class="c-time">${c.time}</span></div>
+        <div class="c-bottom">
+          <span class="c-preview">${c.lastMsg}</span>
+          ${c.unread?`<span class="c-badge">${c.unread}</span>`:''}
+        </div>
+      </div>`;
+    list.appendChild(div);
+  });
+  if(!list.children.length)list.innerHTML=`<div style="text-align:center;padding:40px 24px;color:var(--t3);font-size:14px;">No conversations yet</div>`;
+}
+
+function filterConvs(v){renderConvs(v);}
+
+function updateBadge(){
+  let total=Object.values(convs).reduce((a,c)=>a+c.unread,0);
+  const b=document.getElementById('msgBadge');
+  b.classList.toggle('show',total>0);
+}
+
+function openChat(id){
+  activeChatId=id;
+  const c=convs[id];
+  c.unread=0;
+  document.getElementById('chatAv').textContent=c.emoji;
+  document.getElementById('chatName').textContent=c.name;
+  renderMsgs(id);
+  nav('chatScreen');
+  renderConvs();updateBadge();
+}
+
+function openMatchChat(pid){
+  document.getElementById('matchOverlay').classList.remove('show');
+  const id='m'+matchCount;
+  openChat(id);
+}
+
+function renderMsgs(id){
+  const area=document.getElementById('msgsArea');
+  area.innerHTML='';
+  const c=convs[id];
+  let lastDay='';
+  c.msgs.forEach(m=>{
+    if(m.time!==lastDay){
+      lastDay=m.time;
+      const sep=document.createElement('div');
+      sep.className='day-sep';sep.textContent=m.time;
+      area.appendChild(sep);
+    }
+    const wrap=document.createElement('div');
+    wrap.className='bubble-wrap '+(m.out?'out':'in');
+    wrap.innerHTML=`<div class="bubble ${m.out?'out':'in'}">${m.text}</div><div class="btime">${m.out?'Sent ✓✓':'Read'}</div>`;
+    area.appendChild(wrap);
+  });
+  requestAnimationFrame(()=>area.scrollTop=area.scrollHeight);
+}
+
+function sendMsg(){
+  const inp=document.getElementById('chatInp');
+  const txt=inp.value.trim();
+  if(!txt||activeChatId===null)return;
+  inp.value='';
+  const c=convs[activeChatId];
+  c.msgs.push({out:true,text:txt,time:'now'});
+  c.lastMsg=txt;c.time='now';
+  renderMsgs(activeChatId);renderConvs();
+  // typing indicator
+  const area=document.getElementById('msgsArea');
+  const typing=document.createElement('div');
+  typing.className='bubble-wrap in';
+  typing.id='typing-ind';
+  typing.innerHTML='<div class="bubble in"><div class="typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>';
+  area.appendChild(typing);
+  area.scrollTop=area.scrollHeight;
+  const delay=800+Math.random()*800;
+  setTimeout(()=>{
+    const t=document.getElementById('typing-ind');if(t)t.remove();
+    const r=BOT_REPLIES[Math.floor(Math.random()*BOT_REPLIES.length)];
+    c.msgs.push({out:false,text:r,time:'now'});
+    c.lastMsg=r;c.unread=0;
+    renderMsgs(activeChatId);renderConvs();updateBadge();
+  },delay);
+}
+
+function toggleEmoji(){
+  const d=document.getElementById('emojiDrawer');
+  if(!d.classList.contains('open')){
+    if(!d.children.length){
+      EMOJIS.forEach(e=>{const s=document.createElement('span');s.className='emo';s.textContent=e;s.onclick=()=>{document.getElementById('chatInp').value+=e;document.getElementById('chatInp').focus();};d.appendChild(s);});
+    }
+    d.classList.add('open');
+  }else{d.classList.remove('open');}
+}
+
+function callFromChat(){
+  if(activeChatId===null)return;
+  const c=convs[activeChatId];
+  // find profile index
+  const i=PROFILES.findIndex(p=>p.name===c.name);
+  curP=i>=0?i:0;
+  loadCallProfilee(curP);startCall();
+}
+
+// ── INIT ──
+// Plans et settings déclarés ICI, avant tout appel qui les utilise
+const PLANS = {
+  free:    {id:'free',    name:'Free',    popsPerDay:10,      price:'$0',     icon:'🆓'},
+  starter: {id:'starter', name:'Starter', popsPerDay:20,      price:'$5.99',  icon:'🎨'},
+  plus:    {id:'plus',    name:'Plus',    popsPerDay:50,      price:'$10.99', icon:'🚀'},
+  ultra:   {id:'ultra',  name:'Ultra',   popsPerDay:Infinity, price:'$39.99', icon:'👑'},
+};
+const settings = {
+  notifs: true, language: 'English', languageFlag: '🇬🇧',
+  interests: ['Art','Music','Tech'], privacy: true,
+  ageMin: 18, ageMax: 35,
+  profileName: 'You', profileCity: 'Paris 🇫🇷', profileBio: '', profileEmoji: '😊',
+  plan: 'free', popsUsedToday: 0, selectedPlan: 'free',
+};
+
+initConvs();updateBadge();initSettings();
+
+// ══════════════════════════════
+// SETTINGS / PARAMS
+// ══════════════════════════════
+
+const LANGUAGES = [
+  {flag:'🇬🇧',name:'English'},{flag:'🇫🇷',name:'French'},{flag:'🇩🇪',name:'German'},
+  {flag:'🇪🇸',name:'Spanish'},{flag:'🇮🇹',name:'Italian'},{flag:'🇵🇹',name:'Portuguese'},
+  {flag:'🇯🇵',name:'Japanese'},{flag:'🇰🇷',name:'Korean'},{flag:'🇨🇳',name:'Chinese'},{flag:'🇦🇷',name:'Arabic'},
+];
+const ALL_INTERESTS = [
+  // Creative
+  '🎨 Art','📸 Photography','✍️ Writing','🎭 Theatre','🎬 Cinema','🎵 Music','💃 Dance','🎤 Singing','🎹 Piano','🎸 Guitar',
+  // Tech & Science
+  '💻 Tech','🤖 AI / ML','🎮 Gaming','📱 Mobile','🔬 Science','🚀 Space','⚡ Electronics','🛡️ Cybersec',
+  // Sport & Wellness
+  '🏋️ Fitness','🧘 Yoga','🏄 Surfing','🧗 Climbing','🚴 Cycling','⚽ Football','🏀 Basketball','🎾 Tennis','🏊 Swimming','🥊 Boxing','🤸 Gymnastics','🏃 Running','🛹 Skateboarding','🎿 Skiing',
+  // Lifestyle
+  '✈️ Travel','🍕 Food','🍷 Wine','☕ Coffee','🌿 Nature','🐾 Pets','🌱 Ecology','♻️ Zero Waste',
+  // Culture & Knowledge
+  '📚 Books','🧠 Philosophy','🏛 History','🌍 Languages','🎧 Podcasts','📰 Journalism','🔮 Spirituality','🃏 Astrology',
+  // Fashion & Beauty
+  '👗 Fashion','💄 Beauty','✂️ Streetwear','💅 Nail Art',
+  // Social & Fun
+  '🎉 Parties','🃏 Board Games','🎲 Escape Rooms','🧩 Puzzles','🃏 Cards','🎤 Karaoke','🍿 Netflix','🎪 Festivals',
+  // Food & Drink
+  '🍣 Sushi','🍜 Asian Food','🥗 Vegan','🍰 Pastry','🍺 Craft Beer','🧃 Smoothies',
+  // Home & DIY
+  '🛋 Interior Design','🌵 Plants','🧶 Knitting','🪵 DIY','🎨 Drawing',
+];
+const AVATARS = ['😊','😎','🥰','🤩','😏','😇','🧑‍🎨','🧗','🌸','🎸','🏄','🎨','🦋','🐺','🦊','🐱'];
+
+// ── Modal helpers ──
+function openModal(id){
+  const m=document.getElementById(id);
+  m.style.display='flex';
+  requestAnimationFrame(()=>m.classList.add('show'));
+}
+function closeModal(id,e){
+  if(e&&e.target!==document.getElementById(id))return;
+  const m=document.getElementById(id);
+  m.classList.remove('show');
+  setTimeout(()=>m.style.display='none',300);
+}
+
+// ── Init ──
+function initSettings(){
+  buildLangList();buildInterestGrid();buildAvatarPicker();updateAgeRange();applySettings();syncPlanModal();updatePopCounter();
+}
+
+// ── Pop counter ──
+function updatePopCounter(){
+  const plan=PLANS[settings.plan];
+  const limit=plan.popsPerDay;
+  const left=limit===Infinity?'∞':Math.max(0,limit-settings.popsUsedToday);
+  const pct=limit===Infinity?100:Math.max(0,(limit-settings.popsUsedToday)/limit)*100;
+  const pill=document.getElementById('popCounterPill');
+  const leftEl=document.getElementById('popsLeft');
+  const bar=document.getElementById('popBarFill');
+  if(leftEl)leftEl.textContent=left;
+  if(bar)bar.style.width=pct+'%';
+  if(pill)pill.style.display=limit===Infinity?'none':'flex';
+}
+
+// ── Toggles ──
+function toggleNotifs(row){
+  settings.notifs=!settings.notifs;
+  document.getElementById('notifToggle').classList.toggle('on',settings.notifs);
+  document.getElementById('notifVal').textContent=settings.notifs?'Matches and messages':'Disabled';
+}
+function togglePrivacy(row){
+  settings.privacy=!settings.privacy;
+  document.getElementById('privacyToggle').classList.toggle('on',settings.privacy);
+  document.getElementById('privacyVal').textContent=settings.privacy?'Profile visible':'Hidden';
+}
+
+// ── Language ──
+function buildLangList(){
+  const list=document.getElementById('langList');list.innerHTML='';
+  LANGUAGES.forEach(l=>{
+    const div=document.createElement('div');
+    div.className='lang-opt'+(settings.language===l.name?' selected':'');
+    div.dataset.lang=l.name;div.dataset.flag=l.flag;
+    div.innerHTML=`<span class="lang-flag">${l.flag}</span><span class="lang-name">${l.name}</span><div class="lang-check"><div class="lang-check-inner"></div></div>`;
+    div.onclick=()=>selectLanguage(l);
+    list.appendChild(div);
+  });
+}
+function selectLanguage(l){
+  settings.language=l.name;settings.languageFlag=l.flag;
+  document.querySelectorAll('#langList .lang-opt').forEach(d=>d.classList.toggle('selected',d.dataset.lang===l.name));
+  document.getElementById('langVal').textContent=l.flag+' '+l.name;
+  setTimeout(()=>closeModal('modalLanguage'),260);
+}
+
+// ── Interests ──
+function buildInterestGrid(){
+  const grid=document.getElementById('interestGrid');grid.innerHTML='';
+  ALL_INTERESTS.forEach(name=>{
+    const chip=document.createElement('div');
+    chip.className='int-chip'+(settings.interests.includes(name)?' on':'');
+    chip.textContent=name;
+    chip.onclick=()=>{
+      const selected=[...document.querySelectorAll('#interestGrid .int-chip.on')];
+      if(chip.classList.contains('on')){chip.classList.remove('on');}
+      else if(selected.length<3){chip.classList.add('on');}
+      else{
+        // Shake feedback
+        chip.style.animation='shake .3s ease';
+        setTimeout(()=>chip.style.animation='',350);
+      }
+      // Update counter
+      const cnt=[...document.querySelectorAll('#interestGrid .int-chip.on')].length;
+      document.getElementById('interestCounter').textContent=cnt+'/3';
+      document.getElementById('interestCounter').style.color=cnt>=3?'var(--pink)':'var(--t3)';
+    };
+    grid.appendChild(chip);
+  });
+  // Update counter after build
+  const cnt=settings.interests.length;
+  document.getElementById('interestCounter').textContent=cnt+'/3';
+  document.getElementById('interestCounter').style.color=cnt>=3?'var(--pink)':'var(--t3)';
+}
+function saveInterests(){
+  const sel=[...document.querySelectorAll('#interestGrid .int-chip.on')].map(c=>c.textContent).slice(0,3);
+  settings.interests=sel;
+  document.getElementById('interestsVal').textContent=sel.length?sel.slice(0,3).join(', '):'None';
+  closeModal('modalInterests');
+}
+
+// ── Age range ──
+function updateAgeRange(){
+  const minEl=document.getElementById('ageMin'),maxEl=document.getElementById('ageMax');
+  if(!minEl||!maxEl)return;
+  let mn=parseInt(minEl.value),mx=parseInt(maxEl.value);
+  if(mn>mx-2){if(document.activeElement===minEl)mn=mx-2;else mx=mn+2;}
+  minEl.value=mn;maxEl.value=mx;
+  const r=65-18;
+  document.getElementById('ageFill').style.left=((mn-18)/r)*100+'%';
+  document.getElementById('ageFill').style.width=(((mx-18)/r)-((mn-18)/r))*100+'%';
+  document.getElementById('ageDisplay').textContent=mn+' – '+(mx>=65?'65+':mx);
+}
+function saveAge(){
+  const mn=parseInt(document.getElementById('ageMin').value),mx=parseInt(document.getElementById('ageMax').value);
+  settings.ageMin=mn;settings.ageMax=mx;
+  document.getElementById('ageVal').textContent=mn+'–'+(mx>=65?'65+':mx)+' years';
+  closeModal('modalAge');
+}
+
+// ── Edit profile ──
+function buildAvatarPicker(){
+  const picker=document.getElementById('avatarPicker');picker.innerHTML='';
+  AVATARS.forEach(e=>{
+    const el=document.createElement('div');el.className='av-option'+(e===settings.profileEmoji?' selected':'');
+    el.textContent=e;el.onclick=()=>{settings.profileEmoji=e;document.getElementById('editAvEmoji').textContent=e;document.querySelectorAll('.av-option').forEach(a=>a.classList.toggle('selected',a.textContent===e));};
+    picker.appendChild(el);
+  });
+}
+function saveProfile(){
+  const name=document.getElementById('editName').value.trim()||'You';
+  const city=document.getElementById('editCity').value.trim()||'Paris 🇫🇷';
+  settings.profileName=name;settings.profileCity=city;settings.profileBio=document.getElementById('editBio').value.trim();
+  document.querySelector('.prof-name').textContent=name;
+  document.querySelector('.prof-handle').textContent='@me · '+city;
+  document.querySelector('.prof-av').childNodes[0].textContent=settings.profileEmoji;
+  document.querySelector('.prof-av-btn').textContent=settings.profileEmoji;
+  closeModal('modalEdit');
+  const btn=document.querySelector('.edit-prof-btn');btn.textContent='✓ Saved!';setTimeout(()=>btn.textContent='Edit profile',1500);
+}
+
+// ── Subscription plans ──
+function syncPlanModal(){
+  ['free','starter','plus','ultra'].forEach(id=>{
+    const cap=id.charAt(0).toUpperCase()+id.slice(1);
+    const card=document.getElementById('plan'+cap);
+    const check=document.getElementById('check'+cap);
+    if(card)card.classList.toggle('selected',settings.selectedPlan===id);
+    if(check)check.classList.toggle('on',settings.selectedPlan===id);
+  });
+  const plan=PLANS[settings.selectedPlan];
+  const cta=document.getElementById('planCta');
+  if(cta)cta.textContent=settings.selectedPlan==='free'?'Continue with Free':`Subscribe — ${plan.price}/mo`;
+}
+function selectPlan(id){settings.selectedPlan=id;syncPlanModal();}
+function activatePlan(){
+  const prev=settings.plan;
+  settings.plan=settings.selectedPlan;
+  if(settings.plan!==prev)settings.popsUsedToday=0;
+  const plan=PLANS[settings.plan];
+  document.getElementById('subVal').textContent=plan.id==='free'?'Free':`${plan.icon} ${plan.name}`;
+  const badge=document.getElementById('proBadgeBtn');
+  if(plan.id==='free'){badge.textContent='Upgrade';badge.style.cssText='font-size:11px;font-weight:600;color:var(--pink);background:rgba(255,45,120,.1);padding:4px 10px;border-radius:50px;';}
+  else if(plan.id==='ultra'){badge.textContent='Ultra 👑';badge.style.cssText='font-size:11px;font-weight:600;color:#FFD600;background:rgba(255,200,0,.1);padding:4px 10px;border-radius:50px;';}
+  else{badge.textContent='Active ✓';badge.style.cssText='font-size:11px;font-weight:600;color:var(--green);background:rgba(0,230,118,.1);padding:4px 10px;border-radius:50px;';}
+  updatePopCounter();closeModal('modalPro');
+  const cta=document.getElementById('planCta');if(cta){const o=cta.textContent;cta.textContent='✓ Done!';setTimeout(()=>cta.textContent=o,1500);}
+}
+
+// ── Advanced Search ──
+let advFilters = { interests: [], ageMin: 18, ageMax: 35 };
+
+function openAdvancedSearch(){
+  openModal('modalAdvSearch');
+  // Show/hide lock overlay based on plan
+  const hasAccess = ['plus','ultra'].includes(settings.plan);
+  document.getElementById('advLockedOverlay').style.display = hasAccess ? 'none' : 'flex';
+  buildAdvInterestGrid();
+  document.getElementById('advAgeMin').value = advFilters.ageMin;
+  document.getElementById('advAgeMax').value = advFilters.ageMax;
+  updateAdvAge();
+}
+
+function buildAdvInterestGrid(){
+  const grid = document.getElementById('advInterestGrid');
+  grid.innerHTML = '';
+  ALL_INTERESTS.forEach(name => {
+    const chip = document.createElement('div');
+    chip.className = 'adv-chip' + (advFilters.interests.includes(name) ? ' on' : '');
+    chip.textContent = name;
+    chip.onclick = () => {
+      const sel = [...document.querySelectorAll('#advInterestGrid .adv-chip.on')];
+      if(chip.classList.contains('on')){ chip.classList.remove('on'); }
+      else if(sel.length < 3){ chip.classList.add('on'); }
+      else {
+        chip.style.animation = 'shake .3s ease';
+        setTimeout(() => chip.style.animation = '', 350);
+      }
+      const cnt = [...document.querySelectorAll('#advInterestGrid .adv-chip.on')].length;
+      document.getElementById('advChipHint').textContent = cnt > 0 ? cnt + '/3 selected' : 'Select up to 3 interests';
+    };
+    grid.appendChild(chip);
+  });
+}
+
+function updateAdvAge(){
+  const minEl = document.getElementById('advAgeMin');
+  const maxEl = document.getElementById('advAgeMax');
+  if(!minEl||!maxEl) return;
+  let mn = parseInt(minEl.value), mx = parseInt(maxEl.value);
+  if(mn > mx-2){ if(document.activeElement===minEl) mn=mx-2; else mx=mn+2; }
+  minEl.value = mn; maxEl.value = mx;
+  const r = 65-18;
+  document.getElementById('advAgeFill').style.left = ((mn-18)/r)*100+'%';
+  document.getElementById('advAgeFill').style.width = (((mx-18)/r)-((mn-18)/r))*100+'%';
+  document.getElementById('advAgeDisplay').textContent = mn + ' – ' + (mx>=65?'65+':mx);
+  advFilters.ageMin = mn; advFilters.ageMax = mx;
+}
+
+function launchAdvancedSearch(){
+  const selInterests = [...document.querySelectorAll('#advInterestGrid .adv-chip.on')].map(c => c.textContent);
+  advFilters.interests = selInterests;
+  closeModal('modalAdvSearch');
+  // Show filter badge on search screen
+  document.getElementById('searchTitle').textContent = 'Targeted search...';
+  const filterDesc = selInterests.length > 0
+    ? selInterests.join(', ') + ' · ' + advFilters.ageMin+'–'+(advFilters.ageMax>=65?'65+':advFilters.ageMax)+' yo'
+    : advFilters.ageMin+'–'+(advFilters.ageMax>=65?'65+':advFilters.ageMax)+' yo';
+  document.getElementById('searchCount').textContent = '🎯 ' + filterDesc;
+  nav('searchScreen');
+  let n = 0;
+  const titles = ["Applying filters...","Searching profiles...","Almost there...","Found!"];
+  searchInt = setInterval(() => {
+    n = (n+1) % 4;
+    document.getElementById('searchTitle').textContent = titles[n];
+  }, 600);
+  setTimeout(() => {
+    clearInterval(searchInt);
+    curP = Math.floor(Math.random()*PROFILES.length);
+    loadCallProfilee(curP); startCall();
+  }, 2500);
+}
+
+
+function handleLogout(){
+  if(confirm('Log out of Popyfind?')){
+    nav('homeScreen');Object.keys(convs).forEach(k=>delete convs[k]);
+    matchCount=0;sessionCount=0;settings.popsUsedToday=0;
+    document.getElementById('statM').textContent='0';document.getElementById('statS').textContent='0';
+    initConvs();updateBadge();updatePopCounter();
+  }
+}
+
+// ── Sync modals on open ──
+const _origOpenModal=openModal;
+window.openModal=function(id){
+  if(id==='modalEdit'){
+    document.getElementById('editName').value=settings.profileName;document.getElementById('editCity').value=settings.profileCity;
+    document.getElementById('editBio').value=settings.profileBio;document.getElementById('editAvEmoji').textContent=settings.profileEmoji;
+    buildAvatarPicker();document.getElementById('avatarPicker').style.display='none';
+  }
+  if(id==='modalInterests')buildInterestGrid();
+  if(id==='modalAge'){document.getElementById('ageMin').value=settings.ageMin;document.getElementById('ageMax').value=settings.ageMax;updateAgeRange();}
+  if(id==='modalPro'){settings.selectedPlan=settings.plan;syncPlanModal();}
+  _origOpenModal(id);
+};
+
+function applySettings(){
+  document.getElementById('langVal').textContent=settings.languageFlag+' '+settings.language;
+  document.getElementById('interestsVal').textContent=settings.interests.slice(0,3).join(', ');
+  document.getElementById('ageVal').textContent=settings.ageMin+'–'+settings.ageMax+' years';
+  document.getElementById('privacyVal').textContent=settings.privacy?'Profile visible':'Hidden';
+  document.getElementById('notifVal').textContent=settings.notifs?'Matches and messages':'Disabled';
+}
+</script>
+</body>
+</html>
